@@ -38,6 +38,7 @@ const NAV: NavItem[] = [
     children: [
       { href: "/marketing/matching", label: "공고&멘토 매칭" },
       { href: "/marketing/promotions", label: "프로모션 관리" },
+      { href: "/marketing/utm", label: "UTM 관리" },
     ],
   },
   {
