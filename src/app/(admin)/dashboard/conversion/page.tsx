@@ -38,16 +38,16 @@ export default async function ConversionDashboardPage({
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi
-              label="결제 건수"
-              value={`${d.total}건`}
-              sub={`유료 ${d.total - d.free}건 · 0원 ${d.free}건`}
-              basis={`${d.from ?? "?"} ~ ${d.to ?? "?"}, GA4 purchase 기준. 광고 차단 등으로 실제보다 적게 잡힐 수 있습니다`}
+              label={`결제 건수 (${d.periods.month.month}월 누적)`}
+              value={`${d.periods.month.count}건`}
+              sub={`지난 7일 ${d.periods.week.count}건 · 어제 ${d.periods.yesterday.count}건`}
+              basis={`${d.periods.month.month}월 유료 ${d.periods.month.count - d.periods.month.free}건 · 0원 ${d.periods.month.free}건. 지난 7일은 ${d.periods.week.from.slice(5)} ~ ${d.periods.week.to.slice(5)}(오늘 제외). GA4 purchase 기준, 0원 결제 포함`}
             />
             <Kpi
-              label="결제 금액"
-              value={won(d.amount)}
-              sub={d.total > d.free ? `유료 결제 건당 평균 ${won(d.amount / (d.total - d.free))}` : undefined}
-              basis="GA4 purchase_revenue 합계. 0원 결제(쿠폰 전액 할인 등)는 평균에서 뺍니다"
+              label={`결제 금액 (${d.periods.month.month}월 누적)`}
+              value={won(d.periods.month.amount)}
+              sub={`지난 7일 ${won(d.periods.week.amount)} · 어제 ${won(d.periods.yesterday.amount)}`}
+              basis="GA4 purchase_revenue 합계"
             />
             <TopShareKpi label="1위 유입채널" groups={d.byChannel} total={d.total} basis="구매 직전 non-direct 유입 → 구매 세션 유입 순으로 귀속" />
             <TopShareKpi label="1위 사이트 내 경로" groups={d.bySitePath} total={d.total} basis="구매 세션 안에서 결제 전에 거친 페이지 기준" />
