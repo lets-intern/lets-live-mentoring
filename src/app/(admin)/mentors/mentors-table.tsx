@@ -8,6 +8,7 @@ import {
   EMPTY_FILTER,
   findMentors,
   JOB_FIT_LABELS,
+  kindLabel,
   mentorIndustries,
   mentorLimits,
   type MentorFilter,
@@ -15,7 +16,7 @@ import {
 } from "@/lib/mentor-filter";
 import { MentorDetail } from "./mentor-detail";
 
-const HEADERS = ["활성화", "멘토", "소속", "홍보 포인트", "핵심 장점", "직무", "산업군", "지원 전형", "핵심 프로그램"];
+const HEADERS = ["활성화", "구분", "멘토", "소속", "홍보 포인트", "핵심 장점", "직무", "산업군", "지원 전형", "핵심 프로그램"];
 
 const SELECT = "rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-sm outline-none focus:border-zinc-400";
 
@@ -31,6 +32,9 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
+        {taxonomy && taxonomy.kinds.length > 0 && (
+          <KindTabs kinds={taxonomy.kinds} value={filter.kind} onChange={(kind) => setFilter({ ...filter, kind })} />
+        )}
         <div className="relative w-full max-w-sm">
           <Icon
             name="search"
@@ -62,7 +66,7 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
       <div className="w-0 min-w-full overflow-x-auto rounded-xl border border-zinc-200 bg-white">
         {shown.length === 0 ? (
           <p className="py-12 text-center text-sm text-zinc-500">
-            {mentors.length === 0 ? "등록된 멘토가 없습니다." : "조건에 맞는 멘토가 없습니다."}
+            {mentors.length === 0 ? "등록된 멘토가 없습니다." : "조건에 맞는 사람이 없습니다."}
             {filter.activity && " 참여 가능 활동은 값을 적은 멘토만 나옵니다."}
           </p>
         ) : (
@@ -79,7 +83,12 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
             </thead>
             <tbody className="divide-y divide-zinc-100 text-zinc-700">
               {shown.map((match) => (
-                <MentorRow key={match.mentor.mentorId} match={match} onOpen={() => setOpened(match.mentor)} />
+                <MentorRow
+                  key={match.mentor.mentorId}
+                  match={match}
+                  taxonomy={taxonomy}
+                  onOpen={() => setOpened(match.mentor)}
+                />
               ))}
             </tbody>
           </table>
@@ -87,8 +96,35 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
       </div>
 
       {opened && (
-        <MentorDetail mentor={opened} consentItems={taxonomy?.consentItems ?? []} onClose={() => setOpened(null)} />
+        <MentorDetail mentor={opened} taxonomy={taxonomy} onClose={() => setOpened(null)} />
       )}
+    </div>
+  );
+}
+
+/** 표 위 토글. 빈 글은 가리지 않고 모두 본다는 뜻이다. */
+function KindTabs({
+  kinds,
+  value,
+  onChange,
+}: {
+  kinds: MentorTaxonomy["kinds"];
+  value: string;
+  onChange: (kind: string) => void;
+}) {
+  return (
+    <div role="group" aria-label="구분으로 거르기" className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5">
+      {[{ value: "", label: "전체" }, ...kinds].map((k) => (
+        <button
+          key={k.value}
+          type="button"
+          aria-pressed={value === k.value}
+          onClick={() => onChange(k.value)}
+          className="rounded-md px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 aria-pressed:bg-zinc-900 aria-pressed:text-white"
+        >
+          {k.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -104,7 +140,7 @@ function Filters({
   onChange: (next: MentorFilter) => void;
   filtering: boolean;
 }) {
-  const selects: { key: Exclude<keyof MentorFilter, "job" | "activeOnly">; label: string; options: string[] }[] = [
+  const selects: { key: Exclude<keyof MentorFilter, "kind" | "job" | "activeOnly">; label: string; options: string[] }[] = [
     { key: "industry", label: "산업군", options: taxonomy.industries },
     { key: "companyType", label: "기업 유형", options: taxonomy.companyTypes },
     { key: "stage", label: "지원 전형", options: taxonomy.stages },
@@ -170,7 +206,15 @@ function Filters({
   );
 }
 
-function MentorRow({ match: { mentor: m, hits, fit }, onOpen }: { match: MentorMatch; onOpen: () => void }) {
+function MentorRow({
+  match: { mentor: m, hits, fit },
+  taxonomy,
+  onOpen,
+}: {
+  match: MentorMatch;
+  taxonomy: MentorTaxonomy | null;
+  onOpen: () => void;
+}) {
   const limits = mentorLimits(m);
   const hasJobs = m.expertJobs.length + m.availableJobs.length > 0;
 
@@ -183,6 +227,15 @@ function MentorRow({ match: { mentor: m, hits, fit }, onOpen }: { match: MentorM
           }`}
         >
           {activeLabel(m.active)}
+        </span>
+      </td>
+      <td className="whitespace-nowrap px-4 py-3">
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+            m.kind === "partner" ? "bg-zinc-100 text-zinc-600" : "bg-violet-50 text-violet-700"
+          }`}
+        >
+          {kindLabel(m.kind, taxonomy)}
         </span>
       </td>
       <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium text-zinc-900">

@@ -1,10 +1,11 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import type { Mentor } from "@/lib/lets-operation";
+import type { Mentor, MentorTaxonomy } from "@/lib/lets-operation";
 import {
   formatCareer,
   formatDocumentPass,
+  kindLabel,
   mentorIndustries,
   mentorLimits,
   passOwnerLabel,
@@ -16,11 +17,11 @@ const joined = (items: (string | null)[]) => items.filter(Boolean).join(" · ");
 /** 멘토 한 명의 모든 정보. 밖에 써도 되는 것과 내부에서만 볼 것을 갈라 보여준다. */
 export function MentorDetail({
   mentor: m,
-  consentItems,
+  taxonomy,
   onClose,
 }: {
   mentor: Mentor;
-  consentItems: string[];
+  taxonomy: MentorTaxonomy | null;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -32,7 +33,7 @@ export function MentorDetail({
     return () => dialog?.close();
   }, []);
 
-  const unasked = consentItems.filter((i) => !m.consentAllowed.includes(i) && !m.consentDenied.includes(i));
+  const unasked = (taxonomy?.consentItems ?? []).filter((i) => !m.consentAllowed.includes(i) && !m.consentDenied.includes(i));
   const hasJobs = m.expertJobs.length + m.availableJobs.length > 0;
 
   return (
@@ -56,6 +57,9 @@ export function MentorDetail({
           <div>
             <h2 id="mentor-detail-title" className="text-lg font-bold text-zinc-900">
               {joined([m.realName, m.activityName])}
+              <span className="ml-2 align-middle rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">
+                {kindLabel(m.kind, taxonomy)}
+              </span>
             </h2>
             <p className="mt-1 text-xs text-zinc-500">
               본명·재직 기업·이력은 내부용입니다. 밖에는 공개용 기업명과 추천 문구만 사용하세요.
