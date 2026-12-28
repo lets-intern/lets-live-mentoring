@@ -38,6 +38,7 @@ const NAV: NavItem[] = [
     children: [
       { href: "/marketing/matching", label: "공고&멘토 매칭" },
       { href: "/marketing/promotions", label: "프로모션 관리" },
+      { href: "/marketing/utm", label: "UTM 관리" },
     ],
   },
   {
@@ -76,13 +77,13 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
       {/* 로고 */}
       <div className={`flex h-16 shrink-0 items-center gap-2.5 px-4 ${collapsed ? "md:justify-center md:px-0" : ""}`}>
         <Logo />
-        <span className={`truncate text-[15px] font-bold text-zinc-900 ${hideWhenCollapsed}`}>
+        <span className={`truncate text-[17px] font-bold text-zinc-900 ${hideWhenCollapsed}`}>
           {BRAND_NAME}
         </span>
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2 pb-4">
-        <p className={`px-3 pb-2 pt-4 text-xs text-zinc-500 ${hideWhenCollapsed}`}>운영</p>
+        <p className={`px-3 pb-2 pt-4 text-[13px] text-zinc-500 ${hideWhenCollapsed}`}>운영</p>
         <ul className="space-y-0.5">
           {NAV.map((item) => {
             if (item.type === "link") {
@@ -94,7 +95,7 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
                     onClick={onNavigate}
                     title={collapsed ? item.label : undefined}
                     className={`${rowBase} ${
-                      active ? "bg-zinc-200/60 font-medium text-zinc-900" : "text-zinc-700 hover:bg-zinc-100"
+                      active ? "bg-zinc-200/60 font-medium text-zinc-900" : "text-zinc-900 hover:bg-zinc-100"
                     }`}
                   >
                     <Icon name={item.icon} />
@@ -112,7 +113,7 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
                   href={item.children[0].href}
                   onClick={onNavigate}
                   title={collapsed ? item.label : undefined}
-                  className={`${rowBase} text-zinc-700 hover:bg-zinc-100 ${
+                  className={`${rowBase} text-zinc-900 hover:bg-zinc-100 ${
                     collapsed && groupActive ? "md:bg-zinc-200/60 md:text-zinc-900" : ""
                   }`}
                 >
@@ -128,7 +129,7 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
                           href={child.href}
                           onClick={onNavigate}
                           className={`block rounded-lg px-3 py-2 text-[15px] ${
-                            active ? "bg-zinc-200/60 font-medium text-zinc-900" : "text-zinc-700 hover:bg-zinc-100"
+                            active ? "bg-zinc-200/60 font-medium text-zinc-900" : "text-zinc-900 hover:bg-zinc-100"
                           }`}
                         >
                           {child.label}
@@ -149,7 +150,7 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
           <button
             type="submit"
             title={collapsed ? "로그아웃" : undefined}
-            className={`${rowBase} text-zinc-700 hover:bg-zinc-100`}
+            className={`${rowBase} text-zinc-900 hover:bg-zinc-100`}
           >
             <Icon name="logout" />
             <span className={hideWhenCollapsed}>로그아웃</span>

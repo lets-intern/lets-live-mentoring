@@ -4,7 +4,7 @@ import { Icon } from "./icons";
 export function PageHeader({ title, description }: { title: string; description?: string }) {
   return (
     <div className="mb-6">
-      <h1 className="text-2xl font-bold tracking-tight text-zinc-900">{title}</h1>
+      <h1 className="text-[28px] font-bold tracking-tight text-zinc-900">{title}</h1>
       {description && <p className="mt-1.5 text-[15px] text-zinc-500">{description}</p>}
     </div>
   );

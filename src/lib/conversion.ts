@@ -1,5 +1,6 @@
 import "server-only";
 import { fetchRedashResult, INFLOW_QUERY, JOURNEY_QUERY, type RedashRow } from "./redash";
+import { nowKst } from "./slots";
 
 /**
  * 전환 관리 대시보드: 1:1 LIVE 멘토링 결제 유입경로 (Redash 쿼리 479, GA4)
@@ -69,6 +70,16 @@ export type FlowData = {
 
 export type FlowSegment = "all" | "paid" | "free";
 
+/** 기간 하나의 결제 건수·금액. from·to 는 KST 날짜(YYYY-MM-DD, 양 끝 포함). */
+export type PeriodCount = { from: string; to: string; count: number; free: number; amount: number };
+export type PurchasePeriods = {
+  /** 이번 달 1일 ~ 오늘 */
+  month: PeriodCount & { month: number };
+  /** 어제까지 7일 (오늘 제외) */
+  week: PeriodCount;
+  yesterday: PeriodCount;
+};
+
 export type JourneySummary =
   | {
       ok: true;
@@ -88,6 +99,8 @@ export type ConversionDashboard =
       /** 0원 결제(쿠폰 전액 할인 등) 건수 */
       free: number;
       amount: number;
+      /** 기간별 결제 건수·금액 (KST 날짜 기준, 0원 결제 포함) */
+      periods: PurchasePeriods;
       byChannel: Group[];
       bySitePath: Group[];
       byProgram: Group[];
@@ -276,6 +289,38 @@ async function attachJourneys(purchases: Purchase[]): Promise<JourneySummary> {
   }
 }
 
+/** KST 날짜 문자열(YYYY-MM-DD)에 날짜를 더한다. */
+function shiftDate(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** 결제_일시 는 KST 문자열이라 앞 10자리를 날짜로 비교한다. */
+function countPeriod(purchases: Purchase[], from: string, to: string): PeriodCount {
+  const inRange = purchases.filter((p) => {
+    const day = p.at.slice(0, 10);
+    return day >= from && day <= to;
+  });
+  return {
+    from,
+    to,
+    count: inRange.length,
+    free: inRange.filter((p) => p.amount === 0).length,
+    amount: inRange.reduce((n, p) => n + p.amount, 0),
+  };
+}
+
+function countPeriods(purchases: Purchase[]): PurchasePeriods {
+  const today = nowKst().slice(0, 10);
+  const yesterday = shiftDate(today, -1);
+  return {
+    month: { ...countPeriod(purchases, `${today.slice(0, 8)}01`, today), month: Number(today.slice(5, 7)) },
+    week: countPeriod(purchases, shiftDate(today, -7), yesterday),
+    yesterday: countPeriod(purchases, yesterday, yesterday),
+  };
+}
+
 export async function fetchConversionDashboard(): Promise<ConversionDashboard> {
   try {
     const { rows, retrievedAt } = await fetchRedashResult(INFLOW_QUERY);
@@ -306,6 +351,7 @@ export async function fetchConversionDashboard(): Promise<ConversionDashboard> {
       total: purchases.length,
       free: purchases.filter((p) => p.amount === 0).length,
       amount: purchases.reduce((n, p) => n + p.amount, 0),
+      periods: countPeriods(purchases),
       byChannel,
       bySitePath,
       byProgram: groupBy(purchases, (p) => p.program),
