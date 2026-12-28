@@ -49,18 +49,18 @@ export default function AdminShell({
         <div className="fixed inset-0 z-30 bg-zinc-900/30 md:hidden" onClick={() => setMobileOpen(false)} />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center border-b border-zinc-200 bg-white px-4 md:px-5">
+        <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-zinc-200 bg-white px-4">
           <button
             type="button"
             onClick={toggle}
             aria-label="사이드바 접기/펼치기"
             title="사이드바 접기/펼치기"
-            className="rounded-md p-1.5 text-zinc-700 hover:bg-zinc-100"
+            className="rounded-md p-1 text-zinc-700 hover:bg-zinc-100"
           >
             <Icon name="panel" />
           </button>
         </header>
-        <main className="flex flex-1 flex-col p-4 md:px-5 md:py-6">{children}</main>
+        <main className="flex flex-1 flex-col p-6">{children}</main>
       </div>
     </div>
   );

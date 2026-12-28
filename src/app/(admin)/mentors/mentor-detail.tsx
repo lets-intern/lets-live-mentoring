@@ -53,32 +53,32 @@ export function MentorDetail({
       className="ml-auto h-dvh max-h-none w-full max-w-2xl bg-white text-sm text-zinc-700 backdrop:bg-zinc-900/30"
     >
       <div className="flex min-h-full flex-col">
-        <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-zinc-200 bg-white px-5 py-4">
+        <div className="sticky top-0 flex items-start justify-between gap-3 border-b border-zinc-200 bg-white p-4">
           <div>
-            <h2 id="mentor-detail-title" className="text-lg font-bold text-zinc-900">
+            <h2 id="mentor-detail-title" className="text-base font-medium text-zinc-900">
               {joined([m.realName, m.activityName])}
-              <span className="ml-2 align-middle rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600">
+              <span className="ml-2 align-middle rounded-md bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-600">
                 {kindLabel(m.kind, taxonomy)}
               </span>
             </h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-0.5 text-sm text-zinc-500">
               본명·재직 기업·이력은 내부용입니다. 밖에는 공개용 기업명과 추천 문구만 사용하세요.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium hover:bg-zinc-100"
+            className="h-7 shrink-0 rounded-lg border border-zinc-200 px-2.5 text-[0.8rem] font-medium hover:bg-zinc-100"
           >
             닫기
           </button>
         </div>
 
-        <div className="flex flex-col gap-6 px-5 py-5">
+        <div className="flex flex-col gap-6 p-4">
           {m.reviewNotes.length > 0 && (
-            <section className="rounded-xl bg-amber-50 p-4">
-              <h3 className="font-medium text-amber-800">확인 필요 {m.reviewNotes.length}건</h3>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4">
+            <section className="space-y-1.5 rounded-lg bg-amber-50 p-3">
+              <h3 className="text-sm font-medium text-amber-800">확인 필요 {m.reviewNotes.length}건</h3>
+              <ul className="list-disc space-y-1 pl-4">
                 {m.reviewNotes.map((n) => (
                   <li key={n}>{n}</li>
                 ))}
@@ -211,7 +211,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /** 비어 있으면 `-` */
 function Item({ label, children }: { label: string; children?: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[7.5rem_1fr] gap-3">
+    <div className="grid grid-cols-[7rem_1fr] gap-3">
       <dt className="text-zinc-500">{label}</dt>
       <dd className="min-w-0 space-y-1 whitespace-pre-wrap break-words">{children || "-"}</dd>
     </div>
