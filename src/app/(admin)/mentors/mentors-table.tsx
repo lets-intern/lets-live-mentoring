@@ -275,7 +275,7 @@ function MentorRow({
           </p>
         ))}
       </td>
-      <td className="min-w-52 px-4 py-3">
+      <td className="min-w-96 px-4 py-3">
         {m.strengths.length === 0 ? (
           "-"
         ) : (
@@ -296,7 +296,7 @@ function MentorRow({
           </a>
         )}
       </td>
-      <td className="min-w-56 space-y-1 px-4 py-3">
+      <td className="w-44 min-w-44 space-y-1 px-4 py-3">
         {fit && (
           <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium">{JOB_FIT_LABELS[fit]}</span>
         )}
