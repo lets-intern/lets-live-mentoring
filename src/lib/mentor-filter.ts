@@ -6,6 +6,12 @@ const joinFilled = (parts: (string | null)[]) => parts.filter(Boolean).join(" ·
 export const formatCareer = (c: MentorCareer) => joinFilled([c.company, c.jobRole, c.jobTitle, c.years]);
 export const formatDocumentPass = (p: MentorDocumentPass) => joinFilled([p.company, p.jobRole]);
 export const activeLabel = (active: boolean) => (active ? "활성" : "비활성");
+/** 원본이 보기를 아직 안 보낼 때 쓰는 이름 */
+const FALLBACK_KIND_LABELS: Record<string, string> = { mentor: "멘토", partner: "파트너" };
+
+/** 원본이 보낸 보기에서 구분 이름을 찾는다. 모르는 값이면 그대로 보인다. */
+export const kindLabel = (kind: string, taxonomy: MentorTaxonomy | null) =>
+  taxonomy?.kinds.find((k) => k.value === kind)?.label ?? FALLBACK_KIND_LABELS[kind] ?? kind;
 export const passOwnerLabel = (owner: "mentee" | "unknown") => (owner === "mentee" ? "멘티" : "확인 필요");
 
 const SNS_LABELS: [string, string][] = [
@@ -35,6 +41,7 @@ export const mentorLimits = (m: Mentor) => [...m.limitJobs, ...m.limitIndustries
 // ── 거르기 ──
 
 export type MentorFilter = {
+  kind: string;
   job: string;
   industry: string;
   companyType: string;
@@ -47,6 +54,7 @@ export type MentorFilter = {
 
 /** 빈 글은 그 조건을 걸지 않았다는 뜻 */
 export const EMPTY_FILTER: MentorFilter = {
+  kind: "",
   job: "",
   industry: "",
   companyType: "",
@@ -89,6 +97,7 @@ export function jobFit(m: Mentor, job: string, taxonomy: MentorTaxonomy): JobFit
 }
 
 function matchesFilter(m: Mentor, f: MentorFilter): boolean {
+  if (f.kind && m.kind !== f.kind) return false;
   if (f.activeOnly && !m.active) return false;
   // 묻지 않은 활동을 된다고 치지 않는다. 값을 적은 멘토만 나온다.
   if (f.activity && !m.activities.includes(f.activity)) return false;
@@ -114,7 +123,7 @@ export type SearchHit = { label: string; text: string };
 
 const fold = (s: string) => s.toLowerCase().replace(/\s+/g, "");
 
-function searchFields(m: Mentor): SearchField[] {
+function searchFields(m: Mentor, taxonomy: MentorTaxonomy | null): SearchField[] {
   const fields =
     (inTable: boolean) =>
     (label: string, ...texts: (string | null)[]): SearchField[] =>
@@ -125,6 +134,7 @@ function searchFields(m: Mentor): SearchField[] {
 
   return [
     ...shown("활성화", activeLabel(m.active)),
+    ...shown("구분", kindLabel(m.kind, taxonomy)),
     ...shown("본명", m.realName),
     ...shown("활동명", m.activityName),
     ...shown("기업", m.company, m.displayCompany),
@@ -177,9 +187,9 @@ function snippet(text: string, terms: string[]): string {
 }
 
 /** 낱말이 모두 어느 칸에든 있어야 걸린다. 걸리면 표에 안 보이는 칸에서만 찾은 까닭을, 아니면 null 을 준다. */
-function search(m: Mentor, terms: string[]): SearchHit[] | null {
+function search(m: Mentor, terms: string[], taxonomy: MentorTaxonomy | null): SearchHit[] | null {
   if (terms.length === 0) return [];
-  const fields = searchFields(m).map((f) => ({ ...f, folded: fold(f.text) }));
+  const fields = searchFields(m, taxonomy).map((f) => ({ ...f, folded: fold(f.text) }));
   if (!terms.every((t) => fields.some((f) => f.folded.includes(t)))) return null;
 
   const unseen = terms.filter((t) => !fields.some((f) => f.inTable && f.folded.includes(t)));
@@ -202,7 +212,7 @@ export function findMentors(
     if (!matchesFilter(mentor, filter)) return [];
     const fit = filter.job && taxonomy ? jobFit(mentor, filter.job, taxonomy) : null;
     if (filter.job && !fit) return [];
-    const hits = search(mentor, terms);
+    const hits = search(mentor, terms, taxonomy);
     return hits ? [{ mentor, hits, fit }] : [];
   });
   const order = (x: MentorMatch) => (x.fit ? JOB_FIT_ORDER[x.fit] : 0);

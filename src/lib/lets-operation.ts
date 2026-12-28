@@ -28,6 +28,8 @@ export type Mentor = {
   realName: string;
   activityName: string | null;
   active: boolean;
+  /** 멘토 · 파트너 구분. 보기는 taxonomy.kinds 에 있다. */
+  kind: string;
   snsLinks: string[];
   url: string | null;
   /** 내부용. 밖에는 displayCompany 를 쓴다. */
@@ -68,6 +70,8 @@ export type Mentor = {
 
 /** 멘토 DB 에서 고르는 보기 목록. 원본이 함께 보내므로 여기에 따로 적지 않는다. */
 export type MentorTaxonomy = {
+  /** 멘토 · 파트너 구분. 한 사람은 이 중 하나다. */
+  kinds: { value: string; label: string }[];
   /** `마케팅 전체` 처럼 `<분류> 전체` 인 보기는 그 분류의 모든 직무를 뜻한다. */
   jobGroups: { category: string; jobs: string[] }[];
   /** 어느 직무든 도울 수 있다는 보기 */
@@ -86,6 +90,8 @@ export type MentorsResult =
   { ok: true; mentors: Mentor[]; taxonomy: MentorTaxonomy | null } | { ok: false; message: string };
 
 const NEW_MENTOR_FIELDS = {
+  // 원본이 구분을 더하기 전에는 모두 멘토였다.
+  kind: "mentor",
   displayCompany: null,
   expertJobs: [],
   availableJobs: [],
@@ -147,7 +153,11 @@ export async function fetchMentors(): Promise<MentorsResult> {
     if (!Array.isArray(body.mentors)) {
       return { ok: false, message: "LetsOperation 응답 형식이 올바르지 않습니다." };
     }
-    return { ok: true, mentors: body.mentors.map(withNewFields), taxonomy: body.taxonomy ?? null };
+    return {
+      ok: true,
+      mentors: body.mentors.map(withNewFields),
+      taxonomy: body.taxonomy ? { ...body.taxonomy, kinds: body.taxonomy.kinds ?? [] } : null,
+    };
   } catch (error) {
     console.error("LetsOperation 멘토 목록 조회 실패", error);
     return { ok: false, message: "LetsOperation에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요." };
