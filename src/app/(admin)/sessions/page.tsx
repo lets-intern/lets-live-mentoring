@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { PageHeader, UnderConstruction } from "@/components/ui";
+
+export const metadata: Metadata = { title: "멘토링 세션" };
 
 export default function SessionsPage() {
   return (

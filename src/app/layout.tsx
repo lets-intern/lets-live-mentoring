@@ -7,7 +7,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "LetsMentoring",
+  // 탭 제목은 LetsOperation 처럼 "페이지 이름 · 서비스명" 으로 적는다. 페이지는 이름만 적는다.
+  title: { default: "LetsMentoring", template: "%s · LetsMentoring" },
   robots: { index: false, follow: false },
 };
 
