@@ -65,27 +65,28 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
   const pathname = usePathname();
   // 축소 시(데스크톱) 숨길 요소
   const hideWhenCollapsed = collapsed ? "md:hidden" : "";
-  const rowBase = `flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[15px] ${
+  // 치수는 LetsOperation 사이드바와 같다: 메뉴 줄 32px, 하위 메뉴 줄 28px, 줄 사이 간격 없음.
+  const rowBase = `flex h-8 w-full items-center gap-2 rounded-md px-2 text-sm ${
     collapsed ? "md:justify-center md:px-0" : ""
   }`;
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-col border-r border-zinc-200 bg-zinc-50 transition-all duration-200
+      className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-zinc-200 bg-zinc-50 transition-all duration-200
         ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-        md:sticky md:top-0 md:h-screen md:translate-x-0 ${collapsed ? "md:w-16" : "md:w-60"}`}
+        md:sticky md:top-0 md:h-screen md:translate-x-0 ${collapsed ? "md:w-16" : "md:w-64"}`}
     >
       {/* 로고 */}
-      <div className={`flex h-16 shrink-0 items-center gap-2.5 px-4 ${collapsed ? "md:justify-center md:px-0" : ""}`}>
+      <div className={`flex h-12 shrink-0 items-center gap-2 px-4 ${collapsed ? "md:justify-center md:px-0" : ""}`}>
         <Logo />
-        <span className={`truncate text-[17px] font-bold text-zinc-900 ${hideWhenCollapsed}`}>
+        <span className={`truncate text-sm font-semibold tracking-tight text-zinc-900 ${hideWhenCollapsed}`}>
           {BRAND_NAME}
         </span>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2 pb-4">
-        <p className={`px-3 pb-2 pt-4 text-[13px] text-zinc-500 ${hideWhenCollapsed}`}>운영</p>
-        <ul className="space-y-0.5">
+      <nav className="flex-1 overflow-y-auto p-2">
+        <p className={`flex h-8 items-center px-2 text-xs font-medium text-zinc-900/70 ${hideWhenCollapsed}`}>운영</p>
+        <ul>
           {NAV.map((item) => {
             if (item.type === "link") {
               const active = isActive(pathname, item.href);
@@ -96,10 +97,10 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
                     onClick={onNavigate}
                     title={collapsed ? item.label : undefined}
                     className={`${rowBase} ${
-                      active ? "bg-zinc-200/60 font-medium text-zinc-900" : "text-zinc-900 hover:bg-zinc-100"
+                      active ? "bg-zinc-100 font-medium text-zinc-900" : "text-zinc-900 hover:bg-zinc-100"
                     }`}
                   >
-                    <Icon name={item.icon} />
+                    <Icon name={item.icon} className="h-4 w-4" />
                     <span className={hideWhenCollapsed}>{item.label}</span>
                   </Link>
                 </li>
@@ -115,13 +116,13 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
                   onClick={onNavigate}
                   title={collapsed ? item.label : undefined}
                   className={`${rowBase} text-zinc-900 hover:bg-zinc-100 ${
-                    collapsed && groupActive ? "md:bg-zinc-200/60 md:text-zinc-900" : ""
+                    collapsed && groupActive ? "md:bg-zinc-100 md:text-zinc-900" : ""
                   }`}
                 >
-                  <Icon name={item.icon} />
+                  <Icon name={item.icon} className="h-4 w-4" />
                   <span className={hideWhenCollapsed}>{item.label}</span>
                 </Link>
-                <ul className={`ml-[21px] mt-0.5 space-y-0.5 border-l border-zinc-200 pl-2 ${hideWhenCollapsed}`}>
+                <ul className={`mx-3.5 flex translate-x-px flex-col gap-1 border-l border-zinc-200 px-2.5 py-0.5 ${hideWhenCollapsed}`}>
                   {item.children.map((child) => {
                     const active = isActive(pathname, child.href);
                     return (
@@ -129,8 +130,8 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
                         <Link
                           href={child.href}
                           onClick={onNavigate}
-                          className={`block rounded-lg px-3 py-2 text-[15px] ${
-                            active ? "bg-zinc-200/60 font-medium text-zinc-900" : "text-zinc-900 hover:bg-zinc-100"
+                          className={`flex h-7 -translate-x-px items-center rounded-md px-2 text-sm text-zinc-900 ${
+                            active ? "bg-zinc-100" : "hover:bg-zinc-100"
                           }`}
                         >
                           {child.label}
@@ -146,14 +147,14 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
       </nav>
 
       {/* 하단 고정: 로그아웃 */}
-      <div className="shrink-0 border-t border-zinc-200 px-2 py-3">
+      <div className="shrink-0 p-2">
         <form action={logoutAction}>
           <button
             type="submit"
             title={collapsed ? "로그아웃" : undefined}
             className={`${rowBase} text-zinc-900 hover:bg-zinc-100`}
           >
-            <Icon name="logout" />
+            <Icon name="logout" className="h-4 w-4" />
             <span className={hideWhenCollapsed}>로그아웃</span>
           </button>
         </form>
@@ -164,8 +165,6 @@ export default function Sidebar({ collapsed, mobileOpen, onNavigate, logoutActio
 
 function Logo() {
   return (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-zinc-200">
-      <LogoMark />
-    </span>
+    <LogoMark className="h-6 w-6 shrink-0" />
   );
 }

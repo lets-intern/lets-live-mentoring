@@ -18,7 +18,7 @@ import { MentorDetail } from "./mentor-detail";
 
 const HEADERS = ["활성화", "구분", "멘토", "소속", "홍보 포인트", "핵심 장점", "직무", "산업군", "지원 전형", "핵심 프로그램"];
 
-const SELECT = "rounded-lg border border-zinc-200 bg-white px-2.5 py-2 text-sm outline-none focus:border-zinc-400";
+const SELECT = "h-9 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-sm outline-none focus:border-zinc-400";
 
 export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonomy: MentorTaxonomy | null }) {
   const [query, setQuery] = useState("");
@@ -30,15 +30,15 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
   const filtering = Object.values(filter).some(Boolean);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-1 flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
         {taxonomy && taxonomy.kinds.length > 0 && (
           <KindTabs kinds={taxonomy.kinds} value={filter.kind} onChange={(kind) => setFilter({ ...filter, kind })} />
         )}
         <div className="relative w-full max-w-sm">
           <Icon
             name="search"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
           />
           <input
             type="search"
@@ -46,7 +46,7 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
             onChange={(e) => setQuery(e.target.value)}
             placeholder="기업·그룹·이력까지 모든 칸에서 찾기"
             aria-label="멘토에서 찾기"
-            className="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-zinc-400"
+            className="w-full h-9 rounded-md border border-zinc-200 bg-white py-1 pl-8 pr-3 text-sm outline-none focus:border-zinc-400"
           />
         </div>
         <span className="text-xs text-zinc-500" aria-live="polite">
@@ -63,25 +63,28 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
         </p>
       )}
 
-      <div className="w-0 min-w-full overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+      <section className="flex-1 rounded-lg border border-zinc-200 bg-white p-6">
         {shown.length === 0 ? (
           <p className="py-12 text-center text-sm text-zinc-500">
             {mentors.length === 0 ? "등록된 멘토가 없습니다." : "조건에 맞는 사람이 없습니다."}
             {filter.activity && " 참여 가능 활동은 값을 적은 멘토만 나옵니다."}
           </p>
         ) : (
+          // 메인 영역은 flex 항목이라 표의 최소 너비만큼 함께 늘어난다. 너비를 0 으로 두고
+          // min-w-full 로 부모만큼만 채워야 페이지가 아니라 이 안에서 스크롤된다.
+          <div className="w-0 min-w-full overflow-x-auto">
           <table className="w-full min-w-[96rem] text-left text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
-              <tr>
+            <thead>
+              <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500">
                 {HEADERS.map((h) => (
-                  <th key={h} className="whitespace-nowrap px-4 py-3 font-medium">
+                  <th key={h} className="whitespace-nowrap py-2 pr-3 font-medium">
                     {h}
                   </th>
                 ))}
-                <th aria-label="상세" className="sticky right-0 bg-zinc-50 px-4 py-3" />
+                <th aria-label="상세" className="sticky right-0 bg-white py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-100 text-zinc-700">
+            <tbody className="text-zinc-700">
               {shown.map((match) => (
                 <MentorRow
                   key={match.mentor.mentorId}
@@ -92,8 +95,9 @@ export function MentorsTable({ mentors, taxonomy }: { mentors: Mentor[]; taxonom
               ))}
             </tbody>
           </table>
+          </div>
         )}
-      </div>
+      </section>
 
       {opened && (
         <MentorDetail mentor={opened} taxonomy={taxonomy} onClose={() => setOpened(null)} />
@@ -113,14 +117,14 @@ function KindTabs({
   onChange: (kind: string) => void;
 }) {
   return (
-    <div role="group" aria-label="구분으로 거르기" className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5">
+    <div role="group" aria-label="구분으로 거르기" className="inline-flex rounded-md border border-zinc-200 bg-white p-0.5">
       {[{ value: "", label: "전체" }, ...kinds].map((k) => (
         <button
           key={k.value}
           type="button"
           aria-pressed={value === k.value}
           onClick={() => onChange(k.value)}
-          className="rounded-md px-3 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100 aria-pressed:bg-zinc-900 aria-pressed:text-white"
+          className="rounded px-3 py-1 text-sm text-zinc-600 hover:bg-zinc-100 aria-pressed:bg-zinc-900 aria-pressed:text-white"
         >
           {k.label}
         </button>
@@ -197,7 +201,7 @@ function Filters({
         <button
           type="button"
           onClick={() => onChange(EMPTY_FILTER)}
-          className="rounded-lg px-2.5 py-2 text-sm text-zinc-500 hover:bg-zinc-100"
+          className="h-7 rounded-lg px-2.5 text-[0.8rem] font-medium text-zinc-500 hover:bg-zinc-100"
         >
           조건 지우기
         </button>
@@ -219,26 +223,26 @@ function MentorRow({
   const hasJobs = m.expertJobs.length + m.availableJobs.length > 0;
 
   return (
-    <tr className="group align-top hover:bg-zinc-50">
-      <td className="whitespace-nowrap px-4 py-3">
+    <tr className="group align-top [&:not(:last-child)]:border-b [&:not(:last-child)]:border-zinc-200">
+      <td className="whitespace-nowrap py-3 pr-3">
         <span
-          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+          className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${
             m.active ? "bg-emerald-50 text-emerald-700" : "bg-zinc-100 text-zinc-500"
           }`}
         >
           {activeLabel(m.active)}
         </span>
       </td>
-      <td className="whitespace-nowrap px-4 py-3">
+      <td className="whitespace-nowrap py-3 pr-3">
         <span
-          className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+          className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${
             m.kind === "partner" ? "bg-zinc-100 text-zinc-600" : "bg-violet-50 text-violet-700"
           }`}
         >
           {kindLabel(m.kind, taxonomy)}
         </span>
       </td>
-      <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium text-zinc-900">
+      <th scope="row" className="whitespace-nowrap py-3 pr-3 font-medium text-zinc-900">
         {m.url ? (
           <a href={m.url} target="_blank" rel="noreferrer" title={m.url} className="underline underline-offset-2">
             {m.realName}
@@ -251,17 +255,17 @@ function MentorRow({
           <button
             type="button"
             onClick={onOpen}
-            className="mt-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700"
+            className="mt-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700"
           >
             확인 필요 {m.reviewNotes.length}
           </button>
         )}
       </th>
-      <td className="min-w-40 px-4 py-3">
+      <td className="min-w-40 py-3 pr-3">
         {m.displayCompany || "-"}
         {m.company && <p className="text-xs text-zinc-500">내부용: {m.company}</p>}
       </td>
-      <td className="min-w-72 space-y-1 break-words px-4 py-3">
+      <td className="min-w-72 space-y-1 break-words py-3 pr-3">
         <p className="whitespace-pre-wrap">{m.promoCopy || "-"}</p>
         {m.specialties.length > 0 && <p className="text-xs text-zinc-500">{m.specialties.join(" · ")}</p>}
         {m.consentDenied.length > 0 && (
@@ -275,7 +279,7 @@ function MentorRow({
           </p>
         ))}
       </td>
-      <td className="min-w-96 px-4 py-3">
+      <td className="min-w-96 py-3 pr-3">
         {m.strengths.length === 0 ? (
           "-"
         ) : (
@@ -296,26 +300,26 @@ function MentorRow({
           </a>
         )}
       </td>
-      <td className="w-44 min-w-44 space-y-1 px-4 py-3">
+      <td className="w-44 min-w-44 space-y-1 py-3 pr-3">
         {fit && (
-          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium">{JOB_FIT_LABELS[fit]}</span>
+          <span className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-xs font-medium">{JOB_FIT_LABELS[fit]}</span>
         )}
         <p>{m.expertJobs.join(" · ") || (hasJobs ? "-" : m.jobRole || "-")}</p>
         {m.availableJobs.length > 0 && <p className="text-xs text-zinc-500">가능: {m.availableJobs.join(" · ")}</p>}
         {limits.length > 0 && <p className="text-xs text-red-700">어려움: {limits.join(" · ")}</p>}
       </td>
-      <td className="min-w-36 px-4 py-3">{mentorIndustries(m).join(" · ") || "-"}</td>
-      <td className="min-w-44 px-4 py-3">
+      <td className="min-w-36 py-3 pr-3">{mentorIndustries(m).join(" · ") || "-"}</td>
+      <td className="min-w-44 py-3 pr-3">
         {m.supportedStages.join(" · ") || "-"}
         {m.applicantLevels.length > 0 && <p className="text-xs text-zinc-500">대상: {m.applicantLevels.join(" · ")}</p>}
       </td>
-      <td className="min-w-44 px-4 py-3">{m.programs.join(" · ") || "-"}</td>
-      <td className="sticky right-0 whitespace-nowrap bg-white px-4 py-2 group-hover:bg-zinc-50">
+      <td className="min-w-44 py-3 pr-3">{m.programs.join(" · ") || "-"}</td>
+      <td className="sticky right-0 whitespace-nowrap bg-white py-2 pl-3 text-right">
         <button
           type="button"
           onClick={onOpen}
           aria-label={`${m.realName} 상세 보기`}
-          className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+          className="h-7 rounded-lg px-2.5 text-[0.8rem] font-medium text-zinc-700 hover:bg-zinc-100"
         >
           상세
         </button>

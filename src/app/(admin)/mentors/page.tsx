@@ -23,10 +23,10 @@ export default async function MentorsPage() {
           href={LETS_OPERATION_MENTOR_DB_URL}
           target="_blank"
           rel="noreferrer"
-          className="mb-4 inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg bg-zinc-900 px-2.5 text-[0.8rem] font-medium text-white hover:bg-zinc-700"
         >
           LetsOperation에서 추가·수정
-          <Icon name="external" className="h-4 w-4" />
+          <Icon name="external" className="h-3.5 w-3.5" />
         </a>
       </div>
 

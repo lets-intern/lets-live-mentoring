@@ -4,8 +4,8 @@ import { Icon } from "./icons";
 export function PageHeader({ title, description }: { title: string; description?: string }) {
   return (
     <div className="mb-6">
-      <h1 className="text-[28px] font-bold tracking-tight text-zinc-900">{title}</h1>
-      {description && <p className="mt-1.5 text-[15px] text-zinc-500">{description}</p>}
+      <h1 className="text-xl font-semibold tracking-tight text-zinc-900">{title}</h1>
+      {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
     </div>
   );
 }
@@ -19,16 +19,16 @@ export function UnderConstruction({
   description?: string;
 }) {
   return (
-    <div className="flex min-h-[420px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 px-4 text-center">
+    <div className="flex min-h-[420px] flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-zinc-200 px-4 text-center">
       <Icon name="hammer" className="h-7 w-7 text-zinc-500" />
-      <p className="mt-3 text-base font-semibold text-zinc-900">{title}</p>
+      <p className="mt-3 text-sm font-medium text-zinc-900">{title}</p>
       <p className="mt-1.5 text-sm text-zinc-500">{description}</p>
     </div>
   );
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-zinc-200 bg-white p-5 ${className}`}>{children}</div>;
+  return <div className={`rounded-lg border border-zinc-200 bg-white p-6 ${className}`}>{children}</div>;
 }
 
 const BADGE: Record<string, string> = {
@@ -44,7 +44,7 @@ const BADGE: Record<string, string> = {
 
 export function Badge({ label }: { label: string }) {
   return (
-    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${BADGE[label] ?? "bg-zinc-100"}`}>
+    <span className={`rounded-md px-1.5 py-0.5 text-xs font-medium ${BADGE[label] ?? "bg-zinc-100"}`}>
       {label}
     </span>
   );
@@ -52,7 +52,7 @@ export function Badge({ label }: { label: string }) {
 
 export function Table({ headers, rows }: { headers: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500">
           <tr>
