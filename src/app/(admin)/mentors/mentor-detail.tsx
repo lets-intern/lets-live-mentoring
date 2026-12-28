@@ -107,7 +107,6 @@ export function MentorDetail({
               )}
             </Item>
             <Item label="공개 범위">{m.disclosureNote}</Item>
-            <Item label="멘토 본인 확인">{m.lastConfirmedOn ?? "확인 전"}</Item>
           </Section>
 
           <Section title={m.reviews.length > 0 ? `후기 ${m.reviews.length}건` : "후기"}>

@@ -162,7 +162,6 @@ function searchFields(m: Mentor, taxonomy: MentorTaxonomy | null): SearchField[]
     ...hidden("후기", ...m.reviews.map((r) => joinFilled([r.content, r.source, r.date]))),
     ...hidden("후기 관리 페이지", m.reviewUrl),
     ...hidden("홍보 동의", ...m.consentAllowed),
-    ...hidden("멘토 본인 확인일", m.lastConfirmedOn),
     ...hidden("참여 가능 활동", ...m.activities),
     ...hidden("공개 범위", m.disclosureNote),
     ...hidden("확인 필요", ...m.reviewNotes),

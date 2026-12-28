@@ -271,7 +271,6 @@ function MentorRow({
         {m.consentDenied.length > 0 && (
           <p className="text-xs text-red-700">홍보 거절: {m.consentDenied.join(" · ")}</p>
         )}
-        {m.promoCopy && !m.lastConfirmedOn && <p className="text-xs text-amber-700">멘토 본인 확인 전</p>}
         {hits.map((hit, i) => (
           <p key={i} className="text-xs">
             <span className="text-zinc-500">{hit.label}: </span>
