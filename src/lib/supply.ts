@@ -1,5 +1,5 @@
 import "server-only";
-import { fetchMentors, type Mentor } from "./lets-operation";
+import { fetchMentors, isPartner, type Mentor } from "./lets-operation";
 import { BOOKINGS_QUERY, fetchRedashResult, type RedashRow } from "./redash";
 import { fetchSlots, nowKst, type Slot } from "./slots";
 
@@ -108,7 +108,18 @@ export async function fetchSupplyDashboard(): Promise<SupplyDashboard> {
   ]);
 
   const mentorByName = new Map<string, Mentor>();
-  if (mentorsResult.ok) for (const m of mentorsResult.mentors) mentorByName.set(m.realName, m);
+  // 파트너는 공급 현황에서 뺀다. 슬롯 · 예약에는 멘토 ID 가 없어 본명 · 활동명으로 가린다.
+  const partnerNames = new Set<string>();
+  if (mentorsResult.ok) {
+    for (const m of mentorsResult.mentors) {
+      if (isPartner(m)) {
+        for (const n of [m.realName, m.activityName]) if (n) partnerNames.add(n.trim());
+      } else {
+        mentorByName.set(m.realName, m);
+      }
+    }
+  }
+  const isPartnerName = (...names: (string | null | undefined)[]) => names.some((n) => n && partnerNames.has(n.trim()));
   const jobOf = (name: string) => mentorByName.get(name)?.jobRole ?? null;
 
   const rows = new Map<string, MentorSupply>();
@@ -127,7 +138,9 @@ export async function fetchSupplyDashboard(): Promise<SupplyDashboard> {
   const now = slotsResult.ok ? slotsResult.now : nowKst();
   if (slotsResult.ok) {
     // 챌린지 피드백도 같은 슬롯 테이블을 쓰지만 1:1 멘토링 공급이 아니므로 뺀다.
-    const live: Slot[] = slotsResult.slots.filter((s) => s.kind !== CHALLENGE);
+    const live: Slot[] = slotsResult.slots.filter(
+      (s) => s.kind !== CHALLENGE && !isPartnerName(s.mentorName, s.mentorNickname),
+    );
     const bookableFrom = shiftKst(now, BOOKABLE_AFTER_HOURS);
     const activeFrom = shiftKst(now, -24 * ACTIVE_WINDOW_DAYS);
 
@@ -182,7 +195,7 @@ export async function fetchSupplyDashboard(): Promise<SupplyDashboard> {
   // --- 예약 (348) ---
   let bookings: SupplyDashboard["bookings"];
   if (bookingsResult.ok) {
-    for (const b of bookingsResult.rows) row(b.mentorName).bookings += 1;
+    for (const b of bookingsResult.rows) if (!isPartnerName(b.mentorName)) row(b.mentorName).bookings += 1;
     const counts = [...rows.values()].map((r) => r.bookings).filter((n) => n > 0).sort((a, b) => b - a);
     const total = counts.reduce((n, c) => n + c, 0);
     const topCount = Math.ceil(counts.length * TOP_SHARE);
@@ -208,7 +221,7 @@ export async function fetchSupplyDashboard(): Promise<SupplyDashboard> {
     slots,
     bookings,
     registeredMentors: mentorsResult.ok
-      ? { ok: true, data: mentorsResult.mentors.filter((m) => m.active).length }
+      ? { ok: true, data: mentorsResult.mentors.filter((m) => m.active && !isPartner(m)).length }
       : { ok: false, message: mentorsResult.message },
     mentors: [...rows.values()].sort((a, b) => b.bookings - a.bookings || b.openSlots - a.openSlots),
   };

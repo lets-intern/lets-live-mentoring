@@ -1,5 +1,5 @@
 import "server-only";
-import { fetchMentors } from "@/lib/lets-operation";
+import { fetchMentors, isPartner } from "@/lib/lets-operation";
 import { listPromotions, promotionStatus, todayKst, type Result } from "@/lib/promotions";
 import { bookingCutoff, isBookable } from "@/lib/slot-time";
 import { fetchSlots } from "@/lib/slots";
@@ -32,7 +32,7 @@ export type CandidatePool = {
 
 /**
  * 추천 후보 = 진행 중인 모든 프로모션의 소개 멘토(중복 제거).
- * 멘토 DB 에서 비활성인 멘토는 뺀다.
+ * 멘토 DB 에서 비활성인 멘토와 파트너는 뺀다.
  * 슬롯 현황은 멘토 ID 가 없어 본명(또는 활동명 = 슬롯의 닉네임)으로 잇는다.
  */
 export async function loadCandidatePool(): Promise<Result<CandidatePool>> {
@@ -61,7 +61,7 @@ export async function loadCandidatePool(): Promise<Result<CandidatePool>> {
   for (const p of active) {
     for (const pm of p.mentors) {
       const m = mentorById.get(pm.mentorId);
-      if (m && !m.active) continue;
+      if (m && (!m.active || isPartner(m))) continue;
 
       const existing = byId.get(pm.mentorId);
       if (existing) {
@@ -91,6 +91,7 @@ export async function loadCandidatePool(): Promise<Result<CandidatePool>> {
   const knownCompanies = new Set<string>();
   if (mentors.ok) {
     for (const m of mentors.mentors) {
+      if (isPartner(m)) continue;
       for (const c of [m.company, ...m.careers.map((x) => x.company), ...m.documentPasses.map((x) => x.company)]) {
         if (c && c.trim().length >= 2) knownCompanies.add(c.trim());
       }

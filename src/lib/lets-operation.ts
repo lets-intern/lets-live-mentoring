@@ -85,6 +85,9 @@ export type MentorTaxonomy = {
   consentItems: string[];
 };
 
+/** 파트너는 멘토 DB 에만 둔다. 매칭 · 공급 · 프로모션에서는 뺀다. */
+export const isPartner = (m: Pick<Mentor, "kind">) => m.kind === "partner";
+
 export type MentorsResult =
   // taxonomy 가 null 이면 원본이 세분화 칸을 보내기 전 버전이다.
   { ok: true; mentors: Mentor[]; taxonomy: MentorTaxonomy | null } | { ok: false; message: string };
