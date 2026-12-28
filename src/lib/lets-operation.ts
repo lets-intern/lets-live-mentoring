@@ -6,7 +6,12 @@ export const LETS_OPERATION_BASE_URL = (process.env.LETS_OPERATION_URL || DEFAUL
 export const LETS_OPERATION_MENTOR_DB_URL = `${LETS_OPERATION_BASE_URL}/mentors/db`;
 
 export type MentorCareer = {
+  /** 내부용 기업 이름. 밖에는 displayCompany 를 쓴다. */
   company: string | null;
+  displayCompany: string | null;
+  companyGroup: string | null;
+  companyType: string | null;
+  industries: string[];
   jobRole: string | null;
   jobTitle: string | null;
   years: string | null;
@@ -17,7 +22,7 @@ export type MentorDocumentPass = {
   jobRole: string | null;
 };
 
-/** LetsOperation domain/mentor-store.ts 의 MentorRow 와 같은 모양. */
+/** LetsOperation app/api/external/mentors/route.ts 가 보내는 모양. */
 export type Mentor = {
   mentorId: string;
   realName: string;
@@ -25,16 +30,97 @@ export type Mentor = {
   active: boolean;
   snsLinks: string[];
   url: string | null;
+  /** 내부용. 밖에는 displayCompany 를 쓴다. */
   company: string | null;
+  displayCompany: string | null;
   jobRole: string | null;
+  /** 전문·가능 직무로 바뀌기 전의 글. 새 칸이 빈 멘토에게만 참고로 보인다. */
   desiredJobRoles: string | null;
-  careers: MentorCareer[];
-  documentPasses: MentorDocumentPass[];
+  expertJobs: string[];
+  availableJobs: string[];
+  limitJobs: string[];
+  limitIndustries: string[];
+  limitCompanyTypes: string[];
+  limitNote: string | null;
   programs: string[];
+  supportedStages: string[];
+  /** 비어 있으면 미지정이다. */
+  applicantLevels: string[];
+  activities: string[];
+  specialties: string[];
+  promoCopy: string | null;
+  disclosureNote: string | null;
+  consentAllowed: string[];
+  consentDenied: string[];
+  /** 멘토 본인에게 확인한 날. 비어 있으면 확인 전이다. */
+  lastConfirmedOn: string | null;
+  strengths: string[];
+  reviewUrl: string | null;
+  reviews: { content: string; source: string | null; date: string | null }[];
+  contents: { title: string; kind: string | null; date: string | null; url: string | null }[];
+  reviewNotes: string[];
+  careers: MentorCareer[];
+  /** 멘토 본인의 합격만 담긴다. 매칭 점수에 쓰므로 멘티 합격과 섞지 않는다. */
+  documentPasses: MentorDocumentPass[];
+  otherDocumentPasses: (MentorDocumentPass & { owner: "mentee" | "unknown" })[];
   note: string | null;
 };
 
-export type MentorsResult = { ok: true; mentors: Mentor[] } | { ok: false; message: string };
+/** 멘토 DB 에서 고르는 보기 목록. 원본이 함께 보내므로 여기에 따로 적지 않는다. */
+export type MentorTaxonomy = {
+  /** `마케팅 전체` 처럼 `<분류> 전체` 인 보기는 그 분류의 모든 직무를 뜻한다. */
+  jobGroups: { category: string; jobs: string[] }[];
+  /** 어느 직무든 도울 수 있다는 보기 */
+  anyJob: string;
+  industries: string[];
+  companyTypes: string[];
+  stages: string[];
+  applicantLevels: string[];
+  programs: string[];
+  activities: string[];
+  consentItems: string[];
+};
+
+export type MentorsResult =
+  // taxonomy 가 null 이면 원본이 세분화 칸을 보내기 전 버전이다.
+  { ok: true; mentors: Mentor[]; taxonomy: MentorTaxonomy | null } | { ok: false; message: string };
+
+const NEW_MENTOR_FIELDS = {
+  displayCompany: null,
+  expertJobs: [],
+  availableJobs: [],
+  limitJobs: [],
+  limitIndustries: [],
+  limitCompanyTypes: [],
+  limitNote: null,
+  supportedStages: [],
+  applicantLevels: [],
+  activities: [],
+  specialties: [],
+  promoCopy: null,
+  disclosureNote: null,
+  consentAllowed: [],
+  consentDenied: [],
+  lastConfirmedOn: null,
+  strengths: [],
+  reviewUrl: null,
+  reviews: [],
+  contents: [],
+  reviewNotes: [],
+  otherDocumentPasses: [],
+} satisfies Partial<Mentor>;
+
+const NEW_CAREER_FIELDS = {
+  displayCompany: null,
+  companyGroup: null,
+  companyType: null,
+  industries: [],
+} satisfies Partial<MentorCareer>;
+
+/** 두 앱은 따로 배포된다. 원본이 아직 옛 버전이어도 화면이 깨지지 않게 없는 칸을 채운다. */
+function withNewFields(m: Mentor): Mentor {
+  return { ...NEW_MENTOR_FIELDS, ...m, careers: m.careers.map((c) => ({ ...NEW_CAREER_FIELDS, ...c })) };
+}
 
 export async function fetchMentors(): Promise<MentorsResult> {
   const token = process.env.LETS_OPERATION_API_TOKEN;
@@ -57,11 +143,11 @@ export async function fetchMentors(): Promise<MentorsResult> {
       return { ok: false, message: `LetsOperation 응답 오류 (${res.status})` };
     }
 
-    const body = (await res.json()) as { mentors?: Mentor[] };
+    const body = (await res.json()) as { mentors?: Mentor[]; taxonomy?: MentorTaxonomy };
     if (!Array.isArray(body.mentors)) {
       return { ok: false, message: "LetsOperation 응답 형식이 올바르지 않습니다." };
     }
-    return { ok: true, mentors: body.mentors };
+    return { ok: true, mentors: body.mentors.map(withNewFields), taxonomy: body.taxonomy ?? null };
   } catch (error) {
     console.error("LetsOperation 멘토 목록 조회 실패", error);
     return { ok: false, message: "LetsOperation에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요." };
