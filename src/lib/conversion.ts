@@ -321,6 +321,19 @@ function countPeriods(purchases: Purchase[]): PurchasePeriods {
   };
 }
 
+/** 결제 목록만 필요할 때(멘토별 콘텐츠의 UTM 캠페인 전환 집계 등) */
+export async function fetchPurchases(): Promise<
+  { ok: true; purchases: Purchase[]; retrievedAt: string } | { ok: false; message: string }
+> {
+  try {
+    const { rows, retrievedAt } = await fetchRedashResult(INFLOW_QUERY);
+    return { ok: true, retrievedAt, purchases: rows.map(toPurchase).filter((p): p is Purchase => p !== null) };
+  } catch (error) {
+    console.error("Redash 결제 유입경로 조회 실패", error);
+    return { ok: false, message: error instanceof Error ? error.message : "Redash 에 연결하지 못했습니다." };
+  }
+}
+
 export async function fetchConversionDashboard(): Promise<ConversionDashboard> {
   try {
     const { rows, retrievedAt } = await fetchRedashResult(INFLOW_QUERY);

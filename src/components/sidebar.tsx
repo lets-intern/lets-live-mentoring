@@ -36,6 +36,7 @@ const NAV: NavItem[] = [
     label: "마케팅 집행",
     icon: "megaphone",
     children: [
+      { href: "/marketing/mentor-contents", label: "멘토별 콘텐츠 관리" },
       { href: "/marketing/matching", label: "공고&멘토 매칭" },
       { href: "/marketing/promotions", label: "프로모션 관리" },
       { href: "/marketing/utm", label: "UTM 관리" },
